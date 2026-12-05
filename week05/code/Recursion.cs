@@ -15,7 +15,15 @@ public static class Recursion
     public static int SumSquaresRecursive(int n)
     {
         // TODO Start Problem 1
-        return 0;
+        if (n<=0)
+        {
+           return 0;
+        }
+        else
+        {
+            return (n*n) + SumSquaresRecursive(n-1);
+        }
+        
     }
 
     /// <summary>
@@ -40,6 +48,23 @@ public static class Recursion
     public static void PermutationsChoose(List<string> results, string letters, int size, string word = "")
     {
         // TODO Start Problem 2
+
+        // Base case
+        if (word.Length == size)
+        {
+            results.Add(word);
+            return;
+        }
+
+        // Try each available letter
+        for (int i = 0; i < letters.Length; i++)
+        {
+            string newWord = word + letters[i];
+
+            string remainingLetters = letters.Remove(i, 1);
+
+            PermutationsChoose(results, remainingLetters, size, newWord);
+        }
     }
 
     /// <summary>
@@ -97,9 +122,23 @@ public static class Recursion
             return 4;
 
         // TODO Start Problem 3
+        // Create the dictionary if it doesn't exist
+        if (remember == null)
+        {
+            remember = new Dictionary<int, decimal>();
+        }
+
+        // Check whether we have calculated this answer before
+        if (remember.ContainsKey(s))
+        {
+            return remember[s];
+        }
 
         // Solve using recursion
         decimal ways = CountWaysToClimb(s - 1) + CountWaysToClimb(s - 2) + CountWaysToClimb(s - 3);
+
+        //To Remember the answer
+        remember[s] = ways;
         return ways;
     }
 
@@ -119,6 +158,27 @@ public static class Recursion
     public static void WildcardBinary(string pattern, List<string> results)
     {
         // TODO Start Problem 4
+
+        // Find the first wildcard
+        int index = pattern.IndexOf('*');
+
+        // Base case: No more wildcards
+        if (index == -1)
+        {
+            results.Add(pattern);
+            return;
+        }
+        // Replace wildcard with 0
+        string patternZero =
+            pattern[..index] + "0" + pattern[(index + 1)..];
+
+        WildcardBinary(patternZero, results);
+
+        // Replace wildcard with 1
+        string patternOne =
+            pattern[..index] + "1" + pattern[(index + 1)..];
+
+        WildcardBinary(patternOne, results);
     }
 
     /// <summary>
@@ -138,6 +198,47 @@ public static class Recursion
         // TODO Start Problem 5
         // ADD CODE HERE
 
+
+        //To Add our current position to the path
+        currPath.Add((x, y));
+
+        // Base case: We have reached the destination
+        if (maze.IsEnd(x, y))
+        {
+            results.Add(currPath.AsString());
+
+            currPath.RemoveAt(currPath.Count - 1);
+            return;
+        }
+
+        // Try moving up
+        if (maze.IsValidMove(currPath, x, y - 1))
+        {
+            SolveMaze(results, maze, x, y - 1, currPath);
+        }
+
+        // Try moving down
+        if (maze.IsValidMove(currPath, x, y + 1))
+        {
+            SolveMaze(results, maze, x, y + 1, currPath);
+        }
+
+        // Try moving left
+        if (maze.IsValidMove(currPath, x - 1, y))
+        {
+            SolveMaze(results, maze, x - 1, y, currPath);
+        }
+
+        // Try moving right
+        if (maze.IsValidMove(currPath, x + 1, y))
+        {
+            SolveMaze(results, maze, x + 1, y, currPath);
+        }
+
+        // Backtrack: Remove the current position
+        currPath.RemoveAt(currPath.Count - 1);
+
         // results.Add(currPath.AsString()); // Use this to add your path to the results array keeping track of complete maze solutions when you find the solution.
     }
+    
 }
